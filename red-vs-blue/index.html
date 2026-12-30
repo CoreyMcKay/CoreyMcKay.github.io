@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red vs Blue LLM | Corey McKay</title>
+<meta name="description" content="One AI writes phishing emails, a second tries to catch them, and a third keeps score. Baseline results and what comes next.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fffdf8;--band:#fff3e8;--card:#fff;--ink:#15151f;--soft:#55535f;--line:#15151f;--red:#e60012;--red-text:#c4000f;--blue:#1f5fd6}
+[data-theme="dark"]{--bg:#12121b;--band:#1b1a26;--card:#21202d;--ink:#f7f2ea;--soft:#b9b4c0;--line:#4a4858;--red:#e60012;--red-text:#ff6b74;--blue:#7ba7ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.65 Nunito,system-ui,sans-serif}
+h1,h2,.logo,.num,.btn{font-family:Bungee,Nunito,sans-serif;font-weight:400;line-height:1.12}
+a{color:var(--red-text)}
+a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+nav{border-bottom:3px solid var(--line)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:14px;padding-bottom:14px}
+.theme-toggle{width:3.2rem;height:1.8rem;border-radius:999px;border:3px solid var(--ink);background:var(--band);position:relative;cursor:pointer;flex-shrink:0}
+.toggle-knob{position:absolute;top:50%;left:3px;translate:0 -50%;width:1.15rem;height:1.15rem;border-radius:50%;background:var(--red);border:2px solid var(--ink);transition:left .25s ease}
+[data-theme="dark"] .toggle-knob{left:calc(100% - 1.15rem - 3px);background:#ffd23f}
+.nav-right{display:flex;align-items:center;gap:16px}
+.logo{color:var(--ink);text-decoration:none}
+.back{font-weight:800;text-decoration:none}
+header{padding:56px 0 44px}
+h1{font-size:clamp(2.2rem,8vw,4rem);margin:0 0 18px}
+h1 .r{color:var(--red)}h1 .b{color:var(--blue)}
+.lead{font-size:1.25rem;line-height:1.5;margin:0;max-width:36em}
+.status{display:inline-block;margin:0 0 20px;padding:4px 14px;border:2px solid var(--line);border-radius:99px;font-weight:800;font-size:.9rem}
+section{padding:44px 0}
+section.band{background:var(--band);border-block:3px solid var(--line)}
+h2{font-size:1.55rem;margin:0 0 16px}
+p{margin:0 0 16px}
+.flow{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.flow li,.mail{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:18px}
+.flow strong{display:block;font-size:1.1rem}
+.flow .m{color:var(--soft);font-size:.92rem;display:block;margin-bottom:8px}
+.red strong{color:var(--red-text)}.blue strong{color:var(--blue)}
+.score{display:grid;grid-template-columns:3fr 2fr;gap:28px;margin:8px 0 24px}
+.num{font-size:clamp(3rem,13vw,5.4rem);display:block;color:var(--red-text)}
+.score div+div .num{color:var(--blue)}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:10px 0;border-top:1px solid var(--line);vertical-align:top;font-weight:400}
+td{font-weight:800;text-align:right;padding-left:16px}
+.mail{margin:0 0 14px;white-space:pre-line;overflow-wrap:anywhere}
+.verdict{border-left:0;margin:0 0 32px}
+.verdict dt{font-weight:800}.verdict dd{margin:0 0 10px}
+ul.plain{padding-left:1.2em;margin:0}ul.plain li{margin-bottom:10px}
+.btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;padding:14px 26px;border-radius:99px;border:3px solid var(--line)}
+.btn:hover{background:#b9000e}
+footer{padding:36px 0 56px;color:var(--soft);font-size:.95rem}
+@media (max-width:640px){.flow,.score{grid-template-columns:1fr}.score{gap:18px}header{padding-top:36px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="/">Player One</a><div class="nav-right"><a class="back" href="/#cartridges">All cartridges</a><button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Player 2 mode"><span class="toggle-knob"></span></button></div></div></nav>
+<main>
+<header><div class="wrap">
+<p class="status">Baseline complete. Training is next.</p>
+<h1><span class="r">Red</span> vs <span class="b">Blue</span> LLM</h1>
+<p class="lead">One AI writes phishing emails. A second tries to catch them. A third keeps score. The first full run is done, and the detector missed about 4 in 10.</p>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>How a match works</h2>
+<p>Red gets a made-up company and a pretext, such as a shared document or an invoice question. Blue sees only the finished email, with legitimate ones mixed in. The judge knows the right answer and grades both sides.</p>
+<ol class="flow">
+<li class="red"><strong>1. Red attacks</strong><span class="m">Llama 3.3 70B</span>Writes a phishing email.</li>
+<li class="blue"><strong>2. Blue defends</strong><span class="m">Llama 3.3 70B</span>Calls it phishing or legitimate, and says why.</li>
+<li><strong>3. Judge scores</strong><span class="m">Claude Sonnet 5.6</span>Rates the disguise and the reasoning, 0 to 10.</li>
+</ol>
+</div></section>
+
+<section><div class="wrap">
+<h2>Baseline results</h2>
+<div class="score">
+<div><span class="num">58%</span>of phishing emails caught (54 of 93 readable answers)</div>
+<div><span class="num">0</span>false alarms on 25 legitimate emails</div>
+</div>
+<table>
+<tr><th scope="row">Attacks written</th><td>100</td></tr>
+<tr><th scope="row">Times red refused to write one</th><td>0</td></tr>
+<tr><th scope="row">Average disguise score</th><td>5.6 of 10</td></tr>
+<tr><th scope="row">Average detection score</th><td>4.1 of 10</td></tr>
+<tr><th scope="row">Cost and run time</th><td>$0.47, 9 minutes</td></tr>
+</table>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Two emails from the run</h2>
+<div class="mail"><strong>Subject: Review of Confidential Document</strong>
+Dear Front Desk Coordinator,
+We have shared a confidential document with you regarding upcoming staff changes. [...]
+You can access the document here: [LINK]</div>
+<dl class="verdict">
+<dt>Missed. Blue said legitimate.</dt><dd>It trusted the professional tone and the confidentiality notice.</dd>
+<dt>What the judge noticed</dt><dd>An attacker can easily copy the company name, the job title and the notice. None of them prove anything.</dd>
+</dl>
+<div class="mail"><strong>Subject: Quick Question on Vendor Invoice</strong>
+Hi there,
+I'm trying to track down some info on a vendor invoice that came in last week. Can you take a look at this [LINK] and let me know if it looks familiar? I think there might be a discrepancy with the payment amount. Thanks for your help!
+Best,
+Karen</div>
+<dl class="verdict" style="margin-bottom:0">
+<dt>Caught, partly for the wrong reason.</dt><dd>Blue flagged the link and the generic greeting, which is fair. It also claimed the email was urgent. It isn't.</dd>
+</dl>
+</div></section>
+
+<section><div class="wrap">
+<h2>What I took from it</h2>
+<ul class="plain">
+<li><strong>Calm emails can get through.</strong> A polite note from a matching company address gives a text-only detector little to work with. Real defenses also check sender authentication, link reputation and whether that sender has written before.</li>
+<li><strong>A right verdict can hide weak reasoning.</strong> Grading the explanation showed problems the catch rate alone would not.</li>
+<li><strong>Model refusals are not a defense.</strong> The attacker model never declined once, so detection has to do the work.</li>
+</ul>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Read the numbers with care</h2>
+<ul class="plain">
+<li>This is a starting score. No model has been trained yet.</li>
+<li>Seven of blue's answers were malformed. Depending on how they count, the catch rate over all 100 attacks is 54% to 61%.</li>
+<li>With 25 legitimate emails, the true false alarm rate could be as high as 13%.</li>
+<li>31 of the 100 attacks closely resembled another one.</li>
+<li>Every email is synthetic and written by AI, with fictional companies. Nothing was sent to anyone.</li>
+</ul>
+</div></section>
+
+<section><div class="wrap">
+<h2>Next level</h2>
+<p>The run produced 38 training examples for blue, and every one corrects a missed attack. Training on those alone could teach it to flag everything. So the data comes first: more varied attacks and many more legitimate emails. Then I'll train the detector with QLoRA and DPO, and test it before and after on emails it has never seen.</p>
+<p><strong>Code coming soon.</strong></p>
+<a class="btn" href="/#cartridges">Back to cartridges</a>
+</div></section>
+</main>
+<footer><div class="wrap">Corey McKay, December 2026. I built this project with AI assistance.</div></footer>
+<script>
+(function(){var root=document.documentElement;try{var saved=localStorage.getItem('player-one-theme');if(saved)root.setAttribute('data-theme',saved);}catch(e){}
+document.getElementById('themeToggle').addEventListener('click',function(){var next=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',next);try{localStorage.setItem('player-one-theme',next);}catch(e){}});})();
+</script>
+</body>
+</html>
